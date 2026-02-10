@@ -1,86 +1,86 @@
-# Solenoid Required PWM 100% Time Calculator
+# ソレノイド 必要PWM100%時間 計算ツール
 
-Single-page calculator for estimating solenoid movement-start delay from a static force-balance model plus RL current rise.
+静的な力のつり合いモデルと RL 電流立ち上がりモデルを使って、ソレノイドが動き始めるまでの遅れ時間を見積もるシングルページ計算ツールです。
 
-## What this tool computes
-- Start-force decomposition (`F_spring`, `F_gravity`, `F_static`, `F_need_start`)
-- Internally calculated `i_start(calc)`
-- Minimum kick time at `PWM = 100%`
-- Minimum hold duty from `i_hold`
-- Hold on-time per PWM cycle
-- Kick -> Hold current waveform
+## このツールで計算するもの
+- 始動時の力の内訳（`F_spring`, `F_gravity`, `F_static`, `F_need_start`）
+- 内部算出される `i_start(calc)`
+- `PWM = 100%` 時の最小キック時間
+- `i_hold` から求める最小保持 Duty
+- PWM 1周期あたりの保持 ON 時間
+- Kick -> Hold の電流波形
 
-## UI notes
-- Every input now has an always-visible one-line explanation (meaning + unit + impact).
-- Equation panel is always visible (no fold/unfold required).
-- Labels, help text, and equation annotations are fully switched by `ja/en` toggle.
-- Chart legend is rendered as HTML (not canvas) to avoid text clipping on narrow widths.
-- Chart readability is prioritized: wider chart area, larger chart text, and safer axis padding/tick density.
+## UIメモ
+- 各入力欄に、意味・単位・影響を示す 1 行説明を常時表示しています。
+- 数式パネルは常時表示です（折りたたみなし）。
+- ラベル、ヘルプ文、数式注釈は `ja/en` トグルで完全に切り替わります。
+- 凡例は Canvas ではなく HTML で描画し、狭い幅での文字欠けを回避しています。
+- グラフは、表示幅・文字サイズ・軸余白と目盛密度を調整し、可読性を優先しています。
 
-## Core formulas
-### 1) Preprocessing
-- `L = L_x0 / 1000` (mH -> H)
-- `dLdx = dLdx_mH_per_mm` (H/m, same numeric value)
+## 主要な式
+### 1) 前処理
+- `L = L_x0 / 1000`（mH -> H）
+- `dLdx = dLdx_mH_per_mm`（H/m、数値は同一）
 - `k_N_per_m = k_N_per_mm * 1000`
 - `x_pre_m = x_pre_mm / 1000`
 - `g = 9.80665`
 
-### 2) Electrical constants
+### 2) 電気定数
 - `I_inf_100 = V_eff / R_tot`
 - `tau = L / R_tot`
 
-### 3) Start-force balance
+### 3) 始動力のつり合い
 - `F_spring = k * x_pre`
-- Direction sign: `s = +1 (upward)`, `s = -1 (downward)`
+- 方向符号: `s = +1 (upward)`, `s = -1 (downward)`
 - `F_gravity = s * m * g * cos(theta)`
 - `F_need_start = max(0, F_spring + F_static + F_gravity)`
 
-Angle convention:
-- `theta = 0 deg` means vertical upward axis.
+角度の定義:
+- `theta = 0 deg` は鉛直上向き軸です。
 
-### 4) Start current
+### 4) 始動電流
 - `F_mag = 0.5 * i^2 * dL/dx`
 - `i_start(calc) = sqrt(2 * F_need_start / dLdx)`
 
-### 5) Kick time
+### 5) キック時間
 - `t_kick = -tau * ln(1 - i_start(calc) / I_inf_100)`
-- If `i_start(calc) <= 0`, then `t_kick = 0`
-- If `i_start(calc) >= I_inf_100`, kick is impossible
+- `i_start(calc) <= 0` の場合は `t_kick = 0`
+- `i_start(calc) >= I_inf_100` の場合はキック不可能
 
-### 6) Hold duty
+### 6) 保持 Duty
 - `D_hold_min = i_hold / I_inf_100`
 - `D_use = holdDutyOverride ? clamp(override/100, 0, 1) : D_hold_min`
 - `T_pwm = 1 / f_pwm`
 - `t_on_hold = D_use * T_pwm`
 
-### 7) Waveform model
-- Kick (`0 <= t <= t_kick`):
+### 7) 波形モデル
+- Kick（`0 <= t <= t_kick`）:
   - `i(t) = I_inf_100 * (1 - exp(-t/tau))`
-- Hold (`t > t_kick`):
+- Hold（`t > t_kick`）:
   - `V_hold = D_use * V_eff`
   - `I_inf_hold = V_hold / R_tot`
   - `i(t) = I_inf_hold + (i(t_kick) - I_inf_hold) * exp(-(t - t_kick)/tau)`
 
-## Inputs
-Required:
+## 入力項目
+必須:
 - `V_eff [V]`
 - `R_tot [Ohm]`
 - `L_x0 [mH]`
 - `dL/dx [mH/mm]`
 - `m [kg]`
 - `theta [deg]`
-- `motion direction` (`upward` / `downward`)
+- `motion direction`（`upward` / `downward`）
 - `k [N/mm]`
 - `x_pre [mm]`
 - `F_static [N]`
 - `i_hold [A]`
 - `f_pwm [Hz]`
 
-Optional:
+任意:
 - `Plot duration [ms]`
 - `Hold duty override [%]`
 
-## Output items
+## 出力項目
 - `I_inf_100`
 - `tau`
 - `F_spring`
@@ -93,49 +93,49 @@ Optional:
 - `Hold on-time / cycle`
 - `Status`
 
-## Boundary handling
-- Invalid required inputs -> calculation stops
-- `dL/dx <= 0` -> immediate error
-- `F_need_start` is clamped to zero minimum
-- `i_start(calc) >= I_inf_100` -> kick impossible (`N/A`)
-- `D_hold_min > 1` -> hold impossible warning
-- Auto plot duration: `max(5*tau, 1.8*t_kick, 5 ms)`
+## 境界条件の扱い
+- 必須入力が無効な場合は計算を停止
+- `dL/dx <= 0` は即エラー
+- `F_need_start` は最小 0 にクランプ
+- `i_start(calc) >= I_inf_100` はキック不可能（`N/A`）
+- `D_hold_min > 1` は保持不可能警告
+- プロット時間自動設定: `max(5*tau, 1.8*t_kick, 5 ms)`
 
-## Accepted scenarios
-1. Baseline (upward resistance): finite `i_start(calc)` and finite `t_kick`
-2. Gravity assist (downward): `F_gravity` becomes negative, reducing `i_start(calc)` and `t_kick`
-3. No-load limit (`k=0, x_pre=0, F_static=0, m=0`): `F_need_start=0`, `i_start=0`, `t_kick=0`
-4. Kick impossible: very small `dL/dx` or large load -> `i_start(calc) >= I_inf_100`
-5. Hold impossible: `i_hold > I_inf_100`
+## 想定シナリオ
+1. ベースライン（上向き抵抗）: `i_start(calc)` と `t_kick` が有限値
+2. 重力補助（下向き）: `F_gravity` が負となり、`i_start(calc)` と `t_kick` が低下
+3. 無負荷極限（`k=0, x_pre=0, F_static=0, m=0`）: `F_need_start=0`, `i_start=0`, `t_kick=0`
+4. キック不可能: `dL/dx` が極小、または負荷が大きく `i_start(calc) >= I_inf_100`
+5. 保持不可能: `i_hold > I_inf_100`
 
-## Assumptions
-- Static start-balance approximation at initial position
-- `dL/dx` is treated as constant at the start point
-- Linear spring and constant static friction
-- External loads beyond gravity/spring/friction are out of scope
+## 前提
+- 初期位置での静的つり合いによる始動近似
+- `dL/dx` は始動点で一定として扱う
+- ばねは線形、静止摩擦は一定
+- 重力・ばね・摩擦以外の外力は対象外
 
-## Developer note
-- MathJax equation HTML is managed with `String.raw` in `app.js` to prevent JS escape collisions (`\text`, `\begin`, etc.) that can cause intermittent `Math input error`.
+## 開発メモ
+- `app.js` 内の MathJax 用 HTML は `String.raw` で管理しています。`\\text`, `\\begin` などのエスケープ衝突による断続的な `Math input error` を防ぐためです。
 
-## Run locally
-Open `index.html` in a browser.
+## ローカル実行
+ブラウザで `index.html` を開いてください。
 
-## Deploy to GitHub Pages
-Public URL:
+## GitHub Pages 公開
+公開URL:
 - `https://shori-ki.github.io/solenoid-waveform-calculator/`
 
-Repository settings:
+リポジトリ設定:
 - Source: `Deploy from a branch`
 - Branch: `main`
 - Folder: `/ (root)`
 
-Verification checklist:
-1. Open `https://shori-ki.github.io/solenoid-waveform-calculator/` and confirm HTTP `200`.
-2. Confirm title and input form are rendered.
-3. Confirm `Chart.js` and `MathJax` are loaded from jsDelivr.
-4. Confirm responsive layout is stable on narrow width (mobile).
+確認チェックリスト:
+1. `https://shori-ki.github.io/solenoid-waveform-calculator/` にアクセスし、HTTP `200` を確認する。
+2. タイトルと入力フォームが表示されることを確認する。
+3. `Chart.js` と `MathJax` が jsDelivr から読み込まれていることを確認する。
+4. 狭い画面幅（モバイル相当）でレイアウト崩れがないことを確認する。
 
-Release operation rule:
-1. The version on `main` is the published version.
-2. Before publishing, open local `index.html` and smoke-test UI + calculation.
-3. Update this README when deployment or usage behavior changes significantly.
+公開運用ルール:
+1. `main` ブランチの内容を公開版とする。
+2. 公開前にローカル `index.html` を開き、UI と計算のスモークテストを行う。
+3. デプロイ手順や利用仕様に大きな変更がある場合は README を更新する。
