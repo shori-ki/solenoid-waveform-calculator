@@ -121,7 +121,21 @@ Optional:
 Open `index.html` in a browser.
 
 ## Deploy to GitHub Pages
-After pushing, enable GitHub Pages:
+Public URL:
+- `https://shori-ki.github.io/solenoid-waveform-calculator/`
+
+Repository settings:
 - Source: `Deploy from a branch`
 - Branch: `main`
 - Folder: `/ (root)`
+
+Verification checklist:
+1. Open `https://shori-ki.github.io/solenoid-waveform-calculator/` and confirm HTTP `200`.
+2. Confirm title and input form are rendered.
+3. Confirm `Chart.js` and `MathJax` are loaded from jsDelivr.
+4. Confirm responsive layout is stable on narrow width (mobile).
+
+Release operation rule:
+1. The version on `main` is the published version.
+2. Before publishing, open local `index.html` and smoke-test UI + calculation.
+3. Update this README when deployment or usage behavior changes significantly.
