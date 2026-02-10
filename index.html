@@ -1,42 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Solenoid 100% Pulse Time Calculator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+  <title>Solenoid Kick-Time Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-1: #f7f3ea;
-      --bg-2: #efe3cf;
-      --ink: #1f1d1a;
-      --accent: #7a4e2d;
-      --accent-2: #c46b2c;
-      --panel: #fbf8f2;
-      --muted: #6f665b;
-      --grid: rgba(0,0,0,0.06);
+      --bg-1: #f1f5f3;
+      --bg-2: #dcebe5;
+      --ink: #16211d;
+      --muted: #4b5d56;
+      --accent: #0f766e;
+      --accent-2: #f97316;
+      --panel: #f9fcfb;
+      --grid: rgba(0, 0, 0, 0.08);
+      --warn: #b45309;
+      --danger: #9f1239;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(1000px 600px at 15% 0%, rgba(196, 107, 44, 0.15), transparent 60%),
-        radial-gradient(900px 700px at 90% 10%, rgba(122, 78, 45, 0.15), transparent 55%),
-        linear-gradient(145deg, var(--bg-1), var(--bg-2));
       min-height: 100vh;
+      font-family: "Noto Sans JP", "Space Grotesk", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 540px at 10% 0%, rgba(15, 118, 110, 0.18), transparent 60%),
+        radial-gradient(1100px 700px at 95% 5%, rgba(249, 115, 22, 0.12), transparent 55%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
     }
 
     .wrap {
-      max-width: 1100px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 32px 20px 48px;
+      padding: 28px 20px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+    }
+
+    .lang-toggle button {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-toggle button.active {
+      color: white;
+      background: var(--accent);
+      border-color: var(--accent);
     }
 
     header {
@@ -45,45 +83,62 @@
       margin-bottom: 24px;
     }
 
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(15, 118, 110, 0.1);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
     h1 {
       margin: 0;
-      font-weight: 700;
-      font-size: clamp(28px, 4vw, 40px);
       letter-spacing: -0.02em;
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.15;
     }
 
     .subtitle {
       color: var(--muted);
-      max-width: 680px;
-      line-height: 1.5;
+      max-width: 760px;
+      line-height: 1.55;
+      font-size: 15px;
     }
 
-    .grid {
+    .layout {
       display: grid;
-      gap: 20px;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      align-items: start;
     }
 
     .panel {
       background: var(--panel);
-      border: 1px solid rgba(0,0,0,0.08);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.07);
+      border-radius: 18px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+      padding: 18px;
     }
 
     .panel h2 {
-      margin: 0 0 12px;
-      font-size: 18px;
-      text-transform: uppercase;
+      margin: 0 0 14px;
+      font-size: 16px;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--accent);
+      font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
     }
 
     .field {
       display: grid;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     label {
@@ -92,34 +147,79 @@
     }
 
     input {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(0,0,0,0.15);
-      background: white;
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      padding: 10px 11px;
       font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14px;
+      color: var(--ink);
+      background: white;
     }
 
-    .output {
+    input:focus-visible,
+    .lang-toggle button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .outputs {
       display: grid;
-      gap: 10px;
+      gap: 8px;
+      margin-top: 16px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(122, 78, 45, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(15, 118, 110, 0.08);
       font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14px;
     }
 
-    .output div {
+    .metric {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
     }
 
-    .note {
+    .metric .name {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric .value {
+      font-weight: 600;
+    }
+
+    #status {
+      color: #1d4ed8;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: right;
+      max-width: 58%;
+      word-break: break-word;
+    }
+
+    .notes {
       margin-top: 12px;
       font-size: 12px;
+      line-height: 1.5;
       color: var(--muted);
-      line-height: 1.4;
+      display: grid;
+      gap: 4px;
+    }
+
+    .chart-wrap {
+      min-height: 430px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+    }
+
+    .chart-info {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
     canvas {
@@ -127,233 +227,111 @@
       height: 360px !important;
     }
 
-    .footer {
-      margin-top: 22px;
+    .chart-foot {
       font-size: 12px;
       color: var(--muted);
     }
 
-    .badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,0,0,0.15);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
 
-    @media (max-width: 680px) {
-      canvas { height: 280px !important; }
+      .chart-wrap {
+        min-height: 360px;
+      }
+
+      canvas {
+        height: 300px !important;
+      }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="topbar">
+      <div class="lang-toggle" role="group" aria-label="language selector">
+        <button id="lang-ja" class="active" data-lang="ja" aria-pressed="true" data-i18n="lang.ja">日本語</button>
+        <button id="lang-en" data-lang="en" aria-pressed="false" data-i18n="lang.en">English</button>
+      </div>
+    </div>
+
     <header>
-      <div class="badge">Prototype Model</div>
-      <h1>Solenoid 100% Pulse Time Calculator</h1>
-      <div class="subtitle">
-        This single-page tool estimates the minimum 100% drive time based on a simple RL coil model.
-        When you define the exact optimization criteria and parameters, the model can be swapped without changing the UI.
+      <div class="badge" data-i18n="header.badge">Theory Model</div>
+      <h1 data-i18n="header.title">ソレノイド 必要PWM100%時間 計算</h1>
+      <div class="subtitle" data-i18n="header.subtitle">
+        動き始め遅延（通電開始から i_start 到達まで）を理論式で見積もります。Kick最小時間、保持Duty、Kick→Hold電流波形を同時に確認できます。
       </div>
     </header>
 
-    <div class="grid">
-      <div class="panel">
-        <h2>Inputs</h2>
+    <div class="layout">
+      <section class="panel">
+        <h2 data-i18n="inputs.title">Inputs</h2>
+
         <div class="field">
-          <label for="voltage">Supply Voltage (V)</label>
-          <input id="voltage" type="number" step="0.1" value="12" />
-        </div>
-        <div class="field">
-          <label for="resistance">Coil Resistance (Ohm)</label>
-          <input id="resistance" type="number" step="0.1" value="4" />
-        </div>
-        <div class="field">
-          <label for="inductance">Coil Inductance (mH)</label>
-          <input id="inductance" type="number" step="0.1" value="12" />
-        </div>
-        <div class="field">
-          <label for="target">Target Current (A)</label>
-          <input id="target" type="number" step="0.01" value="2" />
-        </div>
-        <div class="field">
-          <label for="plot">Plot Duration (ms, blank = auto)</label>
-          <input id="plot" type="number" step="1" placeholder="auto" />
+          <label for="veff" data-i18n="inputs.veff">V_eff [V]</label>
+          <input id="veff" type="number" step="0.1" value="12" />
         </div>
 
-        <div class="output" id="output">
-          <div><span>Imax</span><span id="iMax">--</span></div>
-          <div><span>Tau</span><span id="tau">--</span></div>
-          <div><span>Optimal 100% On-Time</span><span id="tOpt">--</span></div>
-          <div><span>Status</span><span id="status">--</span></div>
+        <div class="field">
+          <label for="rtot" data-i18n="inputs.rtot">R_tot [Ohm]</label>
+          <input id="rtot" type="number" step="0.01" value="4" />
         </div>
 
-        <div class="note">
-          Placeholder model: I(t) = (V/R) * (1 - exp(-tR/L)).
-          The 100% on-time is the time required to hit the target current.
+        <div class="field">
+          <label for="lx0" data-i18n="inputs.lx0">L_x0 [mH]</label>
+          <input id="lx0" type="number" step="0.1" value="12" />
         </div>
-      </div>
 
-      <div class="panel">
-        <h2>Waveform</h2>
+        <div class="field">
+          <label for="istart" data-i18n="inputs.istart">i_start [A]</label>
+          <input id="istart" type="number" step="0.01" value="2" />
+        </div>
+
+        <div class="field">
+          <label for="ihold" data-i18n="inputs.ihold">i_hold [A]</label>
+          <input id="ihold" type="number" step="0.01" value="0.8" />
+        </div>
+
+        <div class="field">
+          <label for="fpwm" data-i18n="inputs.fpwm">f_pwm [Hz]</label>
+          <input id="fpwm" type="number" step="1" value="20000" />
+        </div>
+
+        <div class="field">
+          <label for="plotMs" data-i18n="inputs.plotMs">Plot duration [ms] (optional)</label>
+          <input id="plotMs" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
+        </div>
+
+        <div class="field">
+          <label for="holdDutyOverride" data-i18n="inputs.holdDutyOverride">Hold duty override [%] (optional)</label>
+          <input id="holdDutyOverride" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
+        </div>
+
+        <div class="outputs" id="outputs">
+          <div class="metric"><span class="name" data-i18n="outputs.iInf">I_inf_100</span><span class="value" id="iInfOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.tau">tau</span><span class="value" id="tauOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.kick">Kick time(min)</span><span class="value" id="kickOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.holdDuty">Hold duty(min)</span><span class="value" id="holdDutyOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.onTime">Hold on-time / cycle</span><span class="value" id="onTimeOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.status">Status</span><span class="value" id="status">--</span></div>
+        </div>
+
+        <div class="notes">
+          <div data-i18n="notes.model">Model: fixed L_x0 RL + average-voltage hold approximation.</div>
+          <div data-i18n="notes.scope">Scope: delay to movement start only (not full strike travel).</div>
+        </div>
+      </section>
+
+      <section class="panel chart-wrap">
+        <h2 data-i18n="chart.title">Waveform</h2>
+        <div class="chart-info" data-i18n="chart.info">Solid: coil current. Dashed: i_start and i_hold. Vertical: t_kick.</div>
         <canvas id="chart"></canvas>
-        <div class="footer">Dashed line = target current. Vertical marker = computed on-time.</div>
-      </div>
+        <div class="chart-foot" data-i18n="chart.foot">Kick phase uses 100% drive. Hold phase uses minimum duty or override duty.</div>
+      </section>
     </div>
   </div>
 
-  <script>
-    const voltageInput = document.getElementById("voltage");
-    const resistanceInput = document.getElementById("resistance");
-    const inductanceInput = document.getElementById("inductance");
-    const targetInput = document.getElementById("target");
-    const plotInput = document.getElementById("plot");
-
-    const iMaxEl = document.getElementById("iMax");
-    const tauEl = document.getElementById("tau");
-    const tOptEl = document.getElementById("tOpt");
-    const statusEl = document.getElementById("status");
-
-    const ctx = document.getElementById("chart").getContext("2d");
-    const chart = new Chart(ctx, {
-      type: "line",
-      data: {
-        datasets: [
-          {
-            label: "Coil Current",
-            data: [],
-            borderColor: "#7a4e2d",
-            backgroundColor: "rgba(122, 78, 45, 0.15)",
-            borderWidth: 2,
-            pointRadius: 0,
-            tension: 0.25
-          },
-          {
-            label: "Target Current",
-            data: [],
-            borderColor: "#c46b2c",
-            borderWidth: 2,
-            borderDash: [6, 6],
-            pointRadius: 0
-          },
-          {
-            label: "On-Time",
-            data: [],
-            borderColor: "#1f1d1a",
-            borderWidth: 1.5,
-            borderDash: [4, 4],
-            pointRadius: 0
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "top" }
-        },
-        scales: {
-          x: {
-            type: "linear",
-            title: { display: true, text: "Time (ms)" },
-            grid: { color: "rgba(0,0,0,0.05)" }
-          },
-          y: {
-            title: { display: true, text: "Current (A)" },
-            grid: { color: "rgba(0,0,0,0.05)" },
-            beginAtZero: true
-          }
-        }
-      }
-    });
-
-    function formatMs(value) {
-      if (!isFinite(value)) return "N/A";
-      return `${value.toFixed(2)} ms`;
-    }
-
-    function formatA(value) {
-      if (!isFinite(value)) return "N/A";
-      return `${value.toFixed(3)} A`;
-    }
-
-    function compute() {
-      const V = parseFloat(voltageInput.value) || 0;
-      const R = parseFloat(resistanceInput.value) || 0;
-      const LmH = parseFloat(inductanceInput.value) || 0;
-      const target = parseFloat(targetInput.value) || 0;
-
-      if (R <= 0 || LmH <= 0 || V <= 0) {
-        iMaxEl.textContent = "--";
-        tauEl.textContent = "--";
-        tOptEl.textContent = "--";
-        statusEl.textContent = "Enter valid parameters";
-        chart.data.datasets.forEach(ds => ds.data = []);
-        chart.update();
-        return;
-      }
-
-      const L = LmH / 1000;
-      const tau = L / R;
-      const iMax = V / R;
-
-      let tOptSec = 0;
-      let status = "OK";
-
-      if (target <= 0) {
-        tOptSec = 0;
-        status = "Target current <= 0";
-      } else if (target >= iMax) {
-        tOptSec = Infinity;
-        status = "Target exceeds steady-state current";
-      } else {
-        tOptSec = -tau * Math.log(1 - target / iMax);
-      }
-
-      const tOptMs = tOptSec * 1000;
-      const tauMs = tau * 1000;
-
-      iMaxEl.textContent = formatA(iMax);
-      tauEl.textContent = formatMs(tauMs);
-      tOptEl.textContent = formatMs(tOptMs);
-      statusEl.textContent = status;
-
-      const plotMsInput = parseFloat(plotInput.value);
-      let tEndMs = plotMsInput > 0 ? plotMsInput : Math.max(tauMs * 5, isFinite(tOptMs) ? tOptMs * 1.8 : tauMs * 6);
-      tEndMs = Math.max(tEndMs, 1);
-
-      const points = 220;
-      const currentData = [];
-      for (let i = 0; i <= points; i++) {
-        const tMs = (tEndMs * i) / points;
-        const tSec = tMs / 1000;
-        const current = iMax * (1 - Math.exp(-tSec / tau));
-        currentData.push({ x: tMs, y: current });
-      }
-
-      const targetLine = target > 0
-        ? [{ x: 0, y: target }, { x: tEndMs, y: target }]
-        : [];
-
-      const onTimeLine = isFinite(tOptMs)
-        ? [{ x: tOptMs, y: 0 }, { x: tOptMs, y: iMax }]
-        : [];
-
-      chart.data.datasets[0].data = currentData;
-      chart.data.datasets[1].data = targetLine;
-      chart.data.datasets[2].data = onTimeLine;
-      chart.update();
-    }
-
-    [voltageInput, resistanceInput, inductanceInput, targetInput, plotInput].forEach(input => {
-      input.addEventListener("input", compute);
-    });
-
-    compute();
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>
