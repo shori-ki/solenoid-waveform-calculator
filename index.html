@@ -8,6 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"], ["$", "$"]],
+        displayMath: [["\\[", "\\]"]]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <style>
     :root {
       --bg-1: #f1f5f3;
@@ -17,7 +26,6 @@
       --accent: #0f766e;
       --accent-2: #f97316;
       --panel: #f9fcfb;
-      --grid: rgba(0, 0, 0, 0.08);
       --warn: #b45309;
       --danger: #9f1239;
     }
@@ -38,7 +46,7 @@
     }
 
     .wrap {
-      max-width: 1180px;
+      max-width: 1420px;
       margin: 0 auto;
       padding: 28px 20px 48px;
     }
@@ -106,7 +114,7 @@
 
     .subtitle {
       color: var(--muted);
-      max-width: 760px;
+      max-width: 820px;
       line-height: 1.55;
       font-size: 15px;
     }
@@ -114,7 +122,7 @@
     .layout {
       display: grid;
       gap: 18px;
-      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
       align-items: start;
     }
 
@@ -141,12 +149,27 @@
       margin-bottom: 12px;
     }
 
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     label {
       font-size: 13px;
       color: var(--muted);
     }
 
-    input {
+    .input-help {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+      opacity: 0.95;
+    }
+
+    input,
+    select {
       width: 100%;
       border-radius: 11px;
       border: 1px solid rgba(0, 0, 0, 0.18);
@@ -158,6 +181,7 @@
     }
 
     input:focus-visible,
+    select:focus-visible,
     .lang-toggle button:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -189,14 +213,13 @@
 
     .metric .value {
       font-weight: 600;
+      text-align: right;
     }
 
     #status {
-      color: #1d4ed8;
       font-weight: 600;
       line-height: 1.35;
-      text-align: right;
-      max-width: 58%;
+      max-width: 68%;
       word-break: break-word;
     }
 
@@ -210,26 +233,108 @@
     }
 
     .chart-wrap {
-      min-height: 430px;
+      min-height: 500px;
       display: grid;
-      grid-template-rows: auto 1fr auto;
       gap: 8px;
     }
 
-    .chart-info {
-      font-size: 12px;
+    .chart-info,
+    .chart-foot,
+    .equation-note {
+      font-size: 14px;
       color: var(--muted);
       line-height: 1.5;
     }
 
-    canvas {
-      width: 100% !important;
-      height: 360px !important;
+    .chart-legend-title {
+      margin-top: 2px;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 700;
     }
 
-    .chart-foot {
-      font-size: 12px;
-      color: var(--muted);
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .legend-line {
+      flex: 0 0 32px;
+      width: 32px;
+      border-top-width: 3px;
+      border-top-style: solid;
+      border-radius: 2px;
+      transform: translateY(1px);
+    }
+
+    .legend-text {
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .chart-canvas-shell {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      min-height: 520px;
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .equation-block {
+      margin-top: 8px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.2);
+      padding-top: 12px;
+    }
+
+    .equation-block h3 {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    }
+
+    .equation-content {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.03);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .equation-content h4 {
+      margin: 10px 0 6px;
+      font-size: 13px;
+      color: var(--ink);
+      font-family: "Space Grotesk", "Noto Sans JP", sans-serif;
+    }
+
+    @media (max-width: 1140px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 980px) {
@@ -237,12 +342,13 @@
         grid-template-columns: 1fr;
       }
 
-      .chart-wrap {
-        min-height: 360px;
+      .field-grid {
+        grid-template-columns: 1fr;
       }
 
-      canvas {
-        height: 300px !important;
+      .chart-canvas-shell {
+        height: 400px;
+        min-height: 400px;
       }
     }
   </style>
@@ -257,60 +363,117 @@
     </div>
 
     <header>
-      <div class="badge" data-i18n="header.badge">Theory Model</div>
+      <div class="badge" data-i18n="header.badge">Force-Balance Model</div>
       <h1 data-i18n="header.title">ソレノイド 必要PWM100%時間 計算</h1>
-      <div class="subtitle" data-i18n="header.subtitle">
-        動き始め遅延（通電開始から i_start 到達まで）を理論式で見積もります。Kick最小時間、保持Duty、Kick→Hold電流波形を同時に確認できます。
-      </div>
+      <div class="subtitle" data-i18n="header.subtitle">動き始め条件の力つり合いから i_start を内部算出し、Kick最小時間・保持Duty・波形を可視化します。</div>
     </header>
 
     <div class="layout">
       <section class="panel">
         <h2 data-i18n="inputs.title">Inputs</h2>
 
-        <div class="field">
-          <label for="veff" data-i18n="inputs.veff">V_eff [V]</label>
-          <input id="veff" type="number" step="0.1" value="12" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="veff" data-i18n="inputs.veff">V_eff [V]</label>
+            <input id="veff" type="number" step="0.1" value="12" />
+            <p class="input-help" data-i18n="help.veff">コイルに実際に掛かる有効電圧。大きいほど電流立ち上がりが速くなります。</p>
+          </div>
+          <div class="field">
+            <label for="rtot" data-i18n="inputs.rtot">R_tot [Ohm]</label>
+            <input id="rtot" type="number" step="0.01" value="4" />
+            <p class="input-help" data-i18n="help.rtot">コイル+配線+素子を含む総抵抗。大きいほど到達電流が下がります。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="rtot" data-i18n="inputs.rtot">R_tot [Ohm]</label>
-          <input id="rtot" type="number" step="0.01" value="4" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="lx0" data-i18n="inputs.lx0">L_x0 [mH]</label>
+            <input id="lx0" type="number" step="0.1" value="12" />
+            <p class="input-help" data-i18n="help.lx0">開始位置のインダクタンス。大きいほど電流応答時定数が増えます。</p>
+          </div>
+          <div class="field">
+            <label for="dldx" data-i18n="inputs.dldx">dL/dx [mH/mm]</label>
+            <input id="dldx" type="number" step="0.001" value="0.8" />
+            <p class="input-help" data-i18n="help.dldx">位置変化に対するインダクタンス勾配。大きいほど同電流で磁力が強くなります。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="lx0" data-i18n="inputs.lx0">L_x0 [mH]</label>
-          <input id="lx0" type="number" step="0.1" value="12" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="mass" data-i18n="inputs.mass">m [kg]</label>
+            <input id="mass" type="number" step="0.001" value="0.05" />
+            <p class="input-help" data-i18n="help.mass">可動部の等価質量。重力項の大きさに効きます。</p>
+          </div>
+          <div class="field">
+            <label for="theta" data-i18n="inputs.theta">theta [deg] (0=upward axis)</label>
+            <input id="theta" type="number" step="0.1" value="0" />
+            <p class="input-help" data-i18n="help.theta">重力軸との角度。0度は鉛直上向き基準です。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="istart" data-i18n="inputs.istart">i_start [A]</label>
-          <input id="istart" type="number" step="0.01" value="2" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="motionDir" data-i18n="inputs.motionDir">motion direction</label>
+            <select id="motionDir">
+              <option value="upward" data-i18n="inputs.motionUp">upward</option>
+              <option value="downward" data-i18n="inputs.motionDown">downward</option>
+            </select>
+            <p class="input-help" data-i18n="help.motionDir">動作方向を選択し、重力が抵抗か補助かを自動判定します。</p>
+          </div>
+          <div class="field">
+            <label for="fStatic" data-i18n="inputs.fStatic">F_static [N]</label>
+            <input id="fStatic" type="number" step="0.01" value="0.8" />
+            <p class="input-help" data-i18n="help.fStatic">動き始めに必要な静止摩擦力。開始遅れに直接効きます。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="ihold" data-i18n="inputs.ihold">i_hold [A]</label>
-          <input id="ihold" type="number" step="0.01" value="0.8" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="springK" data-i18n="inputs.springK">k [N/mm]</label>
+            <input id="springK" type="number" step="0.01" value="0.9" />
+            <p class="input-help" data-i18n="help.springK">戻りばね定数。大きいほど必要開始力が増えます。</p>
+          </div>
+          <div class="field">
+            <label for="springPreload" data-i18n="inputs.springPreload">x_pre [mm]</label>
+            <input id="springPreload" type="number" step="0.01" value="1.2" />
+            <p class="input-help" data-i18n="help.springPreload">開始時のばね圧縮量。ばね初期荷重 F_spring = k*x_pre を決めます。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="fpwm" data-i18n="inputs.fpwm">f_pwm [Hz]</label>
-          <input id="fpwm" type="number" step="1" value="20000" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="ihold" data-i18n="inputs.ihold">i_hold [A]</label>
+            <input id="ihold" type="number" step="0.01" value="0.8" />
+            <p class="input-help" data-i18n="help.ihold">保持に必要な電流しきい値。保持Dutyの計算基準です。</p>
+          </div>
+          <div class="field">
+            <label for="fpwm" data-i18n="inputs.fpwm">f_pwm [Hz]</label>
+            <input id="fpwm" type="number" step="1" value="20000" />
+            <p class="input-help" data-i18n="help.fpwm">PWM周波数。保持オン時間(1周期あたり)の換算に使います。</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="plotMs" data-i18n="inputs.plotMs">Plot duration [ms] (optional)</label>
-          <input id="plotMs" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
-        </div>
-
-        <div class="field">
-          <label for="holdDutyOverride" data-i18n="inputs.holdDutyOverride">Hold duty override [%] (optional)</label>
-          <input id="holdDutyOverride" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
+        <div class="field-grid">
+          <div class="field">
+            <label for="plotMs" data-i18n="inputs.plotMs">Plot duration [ms] (optional)</label>
+            <input id="plotMs" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
+            <p class="input-help" data-i18n="help.plotMs">グラフ表示時間。空欄なら時定数とKick時間から自動設定します。</p>
+          </div>
+          <div class="field">
+            <label for="holdDutyOverride" data-i18n="inputs.holdDutyOverride">Hold duty override [%] (optional)</label>
+            <input id="holdDutyOverride" type="number" step="0.1" data-i18n-placeholder="inputs.auto" placeholder="auto" />
+            <p class="input-help" data-i18n="help.holdDutyOverride">保持Dutyを手動上書き。空欄時は理論最小Dutyを使用します。</p>
+          </div>
         </div>
 
         <div class="outputs" id="outputs">
           <div class="metric"><span class="name" data-i18n="outputs.iInf">I_inf_100</span><span class="value" id="iInfOut">--</span></div>
           <div class="metric"><span class="name" data-i18n="outputs.tau">tau</span><span class="value" id="tauOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.fSpring">F_spring</span><span class="value" id="fSpringOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.fGravity">F_gravity</span><span class="value" id="fGravityOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.fStatic">F_static</span><span class="value" id="fStaticOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.fNeed">F_need_start</span><span class="value" id="fNeedOut">--</span></div>
+          <div class="metric"><span class="name" data-i18n="outputs.iStartCalc">i_start(calc)</span><span class="value" id="iStartOut">--</span></div>
           <div class="metric"><span class="name" data-i18n="outputs.kick">Kick time(min)</span><span class="value" id="kickOut">--</span></div>
           <div class="metric"><span class="name" data-i18n="outputs.holdDuty">Hold duty(min)</span><span class="value" id="holdDutyOut">--</span></div>
           <div class="metric"><span class="name" data-i18n="outputs.onTime">Hold on-time / cycle</span><span class="value" id="onTimeOut">--</span></div>
@@ -318,16 +481,28 @@
         </div>
 
         <div class="notes">
-          <div data-i18n="notes.model">Model: fixed L_x0 RL + average-voltage hold approximation.</div>
+          <div data-i18n="notes.model">Model: static force-balance at start + RL current rise.</div>
           <div data-i18n="notes.scope">Scope: delay to movement start only (not full strike travel).</div>
         </div>
       </section>
 
       <section class="panel chart-wrap">
         <h2 data-i18n="chart.title">Waveform</h2>
-        <div class="chart-info" data-i18n="chart.info">Solid: coil current. Dashed: i_start and i_hold. Vertical: t_kick.</div>
-        <canvas id="chart"></canvas>
+        <div class="chart-info" data-i18n="chart.info">Solid: coil current. Dashed: i_start(calc) and i_hold. Vertical: t_kick.</div>
+        <div class="chart-legend-title" data-i18n="chart.legendTitle">Legend</div>
+        <div id="chartLegend" class="chart-legend" aria-label="chart legend"></div>
+        <div class="chart-canvas-shell">
+          <canvas id="chart"></canvas>
+        </div>
         <div class="chart-foot" data-i18n="chart.foot">Kick phase uses 100% drive. Hold phase uses minimum duty or override duty.</div>
+
+        <section class="equation-block" id="equationBlock">
+          <h3 data-i18n="eq.title">Equations</h3>
+          <p class="equation-note" data-i18n="eq.note">These equations are the direct basis for outputs and waveform.</p>
+          <div class="equation-content" id="equationContent" data-i18n-html="eq.content">
+            <p>Loading...</p>
+          </div>
+        </section>
       </section>
     </div>
   </div>
